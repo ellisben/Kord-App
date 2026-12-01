@@ -11,13 +11,15 @@ let generated = null;
 let starts = {}; 
 let transitions = {};
 let progIndex = 0;   // which progression is showing on mobile
+let freeChords = null;   // the current Freestyle chords, stored as steps above your note
 
 const progBox = document.getElementById("progressions");
 const genreBox = document.getElementById("genreChoices");
 const MODES = [
   { key: "common", label: "Common" },
   { key: "genre", label: "Genre" },
-  { key: "generator", label: "Experimental" }
+  { key: "generator", label: "Experimental" },
+  { key: "freestyle", label: "Freestyle" }
 ];
 let genreKnob = null;
 
@@ -29,15 +31,50 @@ const modeKnob = makeKnob({
   onChange: function (i) { mode = MODES[i].key; progIndex = 0; render(); }
 });
 
+const STYLES = [
+  { key: "triads", label: "Triads" },
+  { key: "7ths", label: "7ths" },
+  { key: "9ths", label: "9ths" },
+  { key: "power", label: "Power" }
+];
+
+const styleKnob = makeKnob({
+  el: document.getElementById("styleKnob"),
+  readout: document.getElementById("styleReadout"),
+  name: "Chord style",
+  labels: STYLES.map(function (s) { return s.label; }),
+  onChange: function (i) { chordStyle = STYLES[i].key; update(); }
+});
+
+// Turn a plain triad into a 7th, 9th or power chord when the Chords knob asks for it
+function restyle(suffix, degree, accidental) {
+  if (chordStyle === "power") return "5";
+  if (chordStyle === "triads") return suffix;
+  const nine = chordStyle === "9ths";
+  if (suffix === "m") return nine && degree !== 2 ? "m9" : "m7";    // iii stays m7 (a minor 9th on iii clashes)
+  // V, bVII and the major II, III and VI chords are dominant; everything else gets the major 7th or 9th
+  const dominant = degree === 4 || (accidental === "b" && degree === 6) ||
+    (!accidental && (degree === 1 || degree === 2 || degree === 5));
+  return dominant ? (nine ? "9" : "7") : (nine ? "maj9" : "maj7");
+}
+
 // Numeral to chord structure
 function chordFromNumeral(rootIndex, numeral) {
-  const m = /^(b|#)?(vii|vi|iv|v|iii|ii|i)(°|dim)?$/i.exec(numeral);
+  const m = /^(b|#)?(vii|vi|iv|v|iii|ii|i)(maj7|maj9|7sus4|7b9|7#9|dim7|°7|aug|add9|sus2|sus4|69|13|dim|°|ø|9|7|6|5)?$/i.exec(numeral);
   if (!m) return null;
   const degree = ROMAN[m[2].toLowerCase()];
   const shift = m[1] === "b" ? -1 : m[1] === "#" ? 1 : 0;
   const index = (rootIndex + scale[degree].step + shift + 12) % 12;
   const isUpper = m[2] === m[2].toUpperCase();
-  const suffix = m[3] ? "dim" : isUpper ? "" : "m";
+  const extra = m[3] ? m[3].toLowerCase() : "";
+  let suffix = isUpper ? "" : "m";
+  if (extra === "°" || extra === "dim") suffix = "dim";
+  else if (extra === "°7" || extra === "dim7") suffix = "dim7";
+  else if (extra === "ø") suffix = "m7b5";
+  else if (extra === "maj7") suffix = isUpper ? "maj7" : "mmaj7";
+  else if (extra === "7" || extra === "9" || extra === "6") suffix = isUpper ? extra : "m" + extra;
+  else if (extra) suffix = extra;   // maj9, 13, 69, add9, sus2, sus4, 7sus4, aug, 5, 7b9, 7#9
+  else suffix = restyle(suffix, degree, m[1]);   // the Chords knob: triads, 7ths, 9ths or power
   const plain = notes[index];
   const root = m[1] === "b" && FLAT_NAMES[plain] ? FLAT_NAMES[plain] : plain;
   return { index: index, suffix: suffix, title: root + suffix };
@@ -45,15 +82,14 @@ function chordFromNumeral(rootIndex, numeral) {
 
 // Converting progression into tab svg 
 
-function progressionBlock(numerals, label) {
+function chordBlock(chords, numerals, label) {
   const block = document.createElement("div");
   block.className = "prog-block";
 
-  const chords = numerals.map(function (n) { return chordFromNumeral(currentRoot, n); });
   const head = document.createElement("p");
   head.className = "prog-title";
   head.innerHTML = (label ? "<span>" + label + "</span> " : "") +
-    numerals.join(" – ") + ": <strong>" +
+    (numerals ? numerals.join(" – ") + ": " : "") + "<strong>" +
     chords.map(function (c) { return c.title; }).join(" – ") + "</strong>";
   block.appendChild(head);
 
@@ -63,7 +99,7 @@ function progressionBlock(numerals, label) {
     const card = document.createElement("div");
     card.className = "card";
     const tag = document.createElement("small");
-    tag.textContent = numerals[i];
+    tag.textContent = (numerals ? numerals[i] + " \u00b7 " : "") + shapeLabel(c.index, c.suffix);
     const chart = document.createElement("div");
     card.appendChild(tag);
     card.appendChild(chart);
@@ -78,6 +114,11 @@ function progressionBlock(numerals, label) {
     block.appendChild(stepControls(row, chords.length));
   }
   return block;
+}
+
+function progressionBlock(numerals, label) {
+  const chords = numerals.map(function (n) { return chordFromNumeral(currentRoot, n); });
+  return chordBlock(chords, numerals, label);
 }
 
 // ONE PROGRESSION AT A TIME ON MOBILE (arrows step between progressions)
@@ -146,6 +187,45 @@ function showGenerator() {
   progBox.appendChild(progressionBlock(generated, "Experimental"));
 }
 
+// FREESTYLE (any chord from the whole database, ignoring the key and the Chords knob)
+
+function newFreestyle() {
+  const suffixes = [];
+  Object.keys(chordDb).forEach(function (name) {
+    const suffix = name.replace(/^[A-G]#?/, "");
+    const weight = suffix === "" || suffix === "m" ? 4 : 1;       // plain major and minor come up more often
+    if (suffixes.filter(function (s) { return s.suffix === suffix; }).length === 0) suffixes.push({ suffix: suffix, weight: weight });
+  });
+  const picks = [];
+  let guard = 0;
+  while (picks.length < 4 && guard++ < 200) {
+    const step = picks.length === 0 ? 0 : 1 + Math.floor(Math.random() * 11);   // the first chord is built on your note
+    if (picks.some(function (p) { return p.step === step; })) continue;
+    const counts = {};
+    suffixes.forEach(function (s) { counts[s.suffix] = s.weight; });
+    picks.push({ step: step, suffix: weightedPick(counts) });
+  }
+  return picks;
+}
+
+function showFreestyle() {
+  const btn = document.createElement("button");
+  btn.textContent = "Shuffle";
+  btn.addEventListener("click", function () { freeChords = newFreestyle(); render(); });
+  progBox.appendChild(btn);
+
+  const note = document.createElement("p");
+  note.textContent = "Anything goes: four random chords from the whole database. The first one is built on your note.";
+  progBox.appendChild(note);
+
+  if (!freeChords) freeChords = newFreestyle();
+  const chords = freeChords.map(function (f) {
+    const index = (currentRoot + f.step) % 12;
+    return { index: index, suffix: f.suffix, title: notes[index] + f.suffix };
+  });
+  progBox.appendChild(chordBlock(chords, null, "Freestyle"));
+}
+
 // EXPERIMENTAL GENERATOR (picks from the common and genre progressions, but mixes them up)
 
 function allProgressions() {
@@ -200,6 +280,7 @@ function render() {
   if (genreKnob) genreKnob.setEnabled(mode === "genre");
   if (mode === "common") showCommon();
   else if (mode === "genre") showGenre();
+  else if (mode === "freestyle") showFreestyle();
   else showGenerator();
 }
 
@@ -221,3 +302,14 @@ function showProgressions(rootIndex) {
 }
 
 MOBILE.addEventListener("change", render);
+
+// OPEN OR BARRE SHAPES (the Shapes buttons)
+
+const shapeButtons = document.querySelectorAll("#shapeToggle button");
+shapeButtons.forEach(function (b) {
+  b.addEventListener("click", function () {
+    shapeMode = b.dataset.shape;
+    shapeButtons.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    update();
+  });
+});

@@ -13,28 +13,41 @@ const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   // pulling chords from database
   const chordDb = {};
 
+  // what the chord lists show: "triads", "7ths", "9ths" or "power" (set by the Chords knob)
+  let chordStyle = "triads";
+  const STYLE_SUFFIXES = {
+    "7ths": ["maj7", "m7", "m7", "maj7", "7", "m7", "m7b5"],
+    "9ths": ["maj9", "m9", "m7", "maj9", "9", "m9", "m7b5"]
+  };   // the chord on each step of the major scale (I, ii, iii, IV, V, vi, vii)
+
+  // which shapes are preferred: "open" (no barre where there is a choice) or "barre" (movable barre shapes)
+  let shapeMode = "open";
+
   // Sharp and Diminished Chord Shapes
-  function getShape(rootIndex, suffix) {
-    const name = notes[rootIndex] + suffix;
-    if (chordDb[name]) return chordDb[name];
+  function getVoicing(rootIndex, suffix) {
+    const list = chordDb[notes[rootIndex] + suffix];
+    if (!list || !list.length) return null;
+    const barre = list.filter(function (v) { return v.kind === "barre"; });
+    const easy = list.filter(function (v) { return v.kind !== "barre"; });
+    if (shapeMode === "barre" && barre.length) return barre[0];
+    return (easy.length ? easy : list)[0];
+  }
 
-    const a = (rootIndex - 9 + 12) % 12; 
-    const e = (rootIndex - 4 + 12) % 12; 
+  // A short label for each shape: open, barre 3, fret 5 or power
 
-    if (suffix === "dim") return [-1, a, a + 1, a + 2, a + 1, -1];
-    if (a <= e) {
-      return suffix === "m"
-        ? [-1, a, a + 2, a + 2, a + 1, a]
-        : [-1, a, a + 2, a + 2, a + 2, a];
-    }
-    return suffix === "m"
-      ? [e, e + 2, e + 2, e, e, e]
-      : [e, e + 2, e + 2, e + 1, e, e];
+  function shapeLabel(rootIndex, suffix) {
+    const v = getVoicing(rootIndex, suffix);
+    if (!v) return "";
+    if (v.kind === "power") return "power";
+    if (v.kind === "barre") return "barre " + v.barre.fret;
+    if (v.kind === "open") return "open";
+    const fretted = v.frets.filter(function (f) { return f > 0; });
+    return "fret " + Math.min.apply(null, fretted);
   }
 
   // SVG Formatting
 
-  function toSvguitarChord(shape, title) {
+  function toSvguitarChord(shape, title, barre) {
     const fretted = shape.filter(function (f) { return f > 0; });
     const minFret = Math.min.apply(null, fretted);
     const maxFret = Math.max.apply(null, fretted);
@@ -51,14 +64,8 @@ const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
     // Bar Chords
 
     const barres = [];
-    const onMin = [];
-    shape.forEach(function (f, i) { if (f === minFret) onMin.push(6 - i); });
-    if (onMin.length >= 2 && shape.indexOf(0) === -1) {
-      barres.push({
-        fromString: Math.max.apply(null, onMin),
-        toString: Math.min.apply(null, onMin),
-        fret: minFret - shift
-      });
+    if (barre) {
+      barres.push({ fromString: barre.from, toString: barre.to, fret: barre.fret - shift });
     }
 
     return { fingers: fingers, barres: barres, position: shift + 1, title: title };
@@ -66,10 +73,12 @@ const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
   function drawChord(container, rootIndex, suffix, displayTitle) {
     const title = displayTitle || notes[rootIndex] + suffix;
+    const voicing = getVoicing(rootIndex, suffix);
+    if (!voicing) { container.textContent = title; return; }
     const chart = new svguitar.SVGuitarChord(container);
     chart
-      .configure({ title: title, frets: 4, strings: 6, titleFontSize: 40 })
-      .chord(toSvguitarChord(getShape(rootIndex, suffix), title))
+      .configure({ title: title, frets: 4, strings: 6, titleFontSize: title.length > 4 ? 30 : 40 })
+      .chord(toSvguitarChord(voicing.frets, title, voicing.barre))
       .draw();
   }
 
@@ -89,7 +98,10 @@ const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
   function chordAt(rootIndex, degree) {
     const s = scale[degree];
-    return { index: (rootIndex + s.step) % 12, suffix: s.suffix };
+    let suffix = s.suffix;
+    if (STYLE_SUFFIXES[chordStyle]) suffix = STYLE_SUFFIXES[chordStyle][degree];
+    else if (chordStyle === "power") suffix = "5";
+    return { index: (rootIndex + s.step) % 12, suffix: suffix };
   }
 
   function chordName(c) { return notes[c.index] + c.suffix; }
@@ -98,7 +110,7 @@ const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
     const rootIndex = notes.indexOf(select.value);
     selectedBox.innerHTML = "";
 
-    drawChord(selectedBox, rootIndex, "");
+    drawChord(selectedBox, rootIndex, chordAt(rootIndex, 0).suffix);
 
     showRelated(rootIndex);
     showProgressions(rootIndex); 
@@ -131,7 +143,7 @@ const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
       fetch("/api/progressions").then(function (res) { return res.json(); })
     ])
       .then(function (results) {
-        results[0].forEach(function (c) { chordDb[c.name] = c.frets; });
+        results[0].forEach(function (c) { chordDb[c.name] = c.voicings; });
         setProgressionData(results[1]);
         update();
       })

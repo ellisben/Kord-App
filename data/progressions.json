@@ -1,88 +1,167 @@
 {
   "common": [
-    { "name": "Three-chord staple",  "numerals": ["I", "IV", "V"] },
-    { "name": "Pop favourite",       "numerals": ["I", "V", "vi", "IV"] },
-    { "name": "Fifties classic",     "numerals": ["I", "vi", "IV", "V"] },
-    { "name": "Jazz cadence",        "numerals": ["ii", "V", "I"] },
-    { "name": "Emotional pop",       "numerals": ["vi", "IV", "I", "V"] },
-    { "name": "Blues-style turn",    "numerals": ["I", "IV", "I", "V"] }
+    { "name": "Three-chord staple", "numerals": ["I", "IV", "V"] },
+    { "name": "Pop favourite", "numerals": ["I", "V", "vi", "IV"] },
+    { "name": "Emotional pop", "numerals": ["vi", "IV", "I", "V"] },
+    { "name": "Jazz cadence", "numerals": ["ii", "V", "I"] },
+    { "name": "Sing-along", "numerals": ["I", "IV", "I", "V"] },
+    { "name": "Uplifting lift", "numerals": ["IV", "I", "V", "vi"] },
+    { "name": "Walk-up", "numerals": ["I", "IV", "vi", "V"] },
+    { "name": "Canon loop", "numerals": ["I", "V", "vi", "iii", "IV", "I", "IV", "V"] }
   ],
 
   "genres": {
     "Pop": {
-      "blurb": "Built on a small set of chords repeated in loops.",
+      "blurb": "Loops of four chords, often starting on I or vi.",
       "progressions": [
-        { "numerals": ["I", "V", "vi", "IV"] },
-        { "numerals": ["vi", "IV", "I", "V"] },
-        { "numerals": ["IV", "I", "V", "vi"] },
-        { "numerals": ["I", "vi", "IV", "V"] }
+        { "numerals": ["I", "iii", "IV", "V"] },
+        { "numerals": ["I", "iii", "vi", "IV"] },
+        { "numerals": ["IV", "V", "iii", "vi"] },
+        { "numerals": ["I", "V", "vi", "iii"] },
+        { "numerals": ["vi", "V", "IV", "V"] },
+        { "numerals": ["I", "ii", "IV", "V"] },
+        { "numerals": ["V", "vi", "IV", "I"] },
+        { "numerals": ["Iadd9", "V", "vi7", "IVmaj7"] }
       ]
     },
     "Rock": {
-      "blurb": "Power-chord style, often borrowing the flat seventh (bVII).",
+      "blurb": "Power and borrowed chords: the flat seventh (bVII), flat third (bIII) and flat sixth (bVI).",
       "progressions": [
-        { "numerals": ["I", "IV", "V"] },
         { "numerals": ["I", "bVII", "IV"] },
+        { "numerals": ["I", "bVII", "IV", "I"] },
+        { "numerals": ["I", "bIII", "IV"] },
+        { "numerals": ["I", "bVI", "bVII"] },
         { "numerals": ["I", "IV", "V", "IV"] },
-        { "numerals": ["I", "bVI", "bVII"] }
+        { "numerals": ["I", "V", "bVII", "IV"] },
+        { "numerals": ["I", "IV", "bVII"] },
+        { "numerals": ["I", "bVI", "bVII", "IV"] }
       ]
     },
     "Blues": {
-      "blurb": "The 12-bar blues uses only I, IV and V (shown here in short form).",
+      "blurb": "Dominant 7th chords on I, IV and V. The 12-bar blues is shown here in short form.",
       "progressions": [
-        { "numerals": ["I", "IV", "V"] },
-        { "numerals": ["I", "IV", "I", "V"] }
+        { "numerals": ["I7", "IV7", "V7"] },
+        { "numerals": ["I7", "IV7", "I7", "V7"] },
+        { "numerals": ["I7", "IV7", "V7", "IV7"] },
+        { "numerals": ["I9", "IV9", "I9", "V9"] },
+        { "numerals": ["I7", "IV7", "#IVdim7", "I7"] },
+        { "numerals": ["I7", "VI7", "ii7", "V7"] },
+        { "numerals": ["I7", "IV7", "I7", "IV7"] }
       ]
     },
     "Folk & Country": {
-      "blurb": "Simple, open chords that are easy to strum along to.",
+      "blurb": "Open chords that are easy to strum, with the odd minor iv for colour.",
       "progressions": [
-        { "numerals": ["I", "IV", "V"] },
-        { "numerals": ["I", "IV", "I", "V"] },
-        { "numerals": ["I", "V", "vi", "IV"] },
-        { "numerals": ["I", "vi", "IV", "V"] }
+        { "numerals": ["I", "V", "IV", "I"] },
+        { "numerals": ["I", "IV", "V7", "I"] },
+        { "numerals": ["I", "IV", "iv", "I"] },
+        { "numerals": ["I", "IV", "V7", "vi"] },
+        { "numerals": ["I", "V", "IV", "V"] },
+        { "numerals": ["Isus4", "I", "IV", "V"] },
+        { "numerals": ["I", "I7", "IV", "iv"] }
       ]
     },
     "Jazz": {
-      "blurb": "Centred on ii-V-I. Real jazz adds 7th chords; these are simplified to triads.",
+      "blurb": "Built from ii-V-I movements with 7th chords and secondary dominants.",
       "progressions": [
-        { "numerals": ["ii", "V", "I"] },
-        { "numerals": ["I", "vi", "ii", "V"] },
-        { "numerals": ["iii", "vi", "ii", "V"] },
-        { "numerals": ["vi", "ii", "V", "I"] }
+        { "numerals": ["ii7", "V7", "Imaj7", "VI7"] },
+        { "numerals": ["Imaj7", "VI7", "ii7", "V7"] },
+        { "numerals": ["iii7", "VI7", "ii7", "V7"] },
+        { "numerals": ["Imaj7", "bIIIdim7", "ii7", "V7"] },
+        { "numerals": ["ii7", "bII7", "Imaj7"] },
+        { "numerals": ["Imaj7", "IVmaj7", "iii7", "VI7"] },
+        { "numerals": ["ii7", "V7", "iii7", "VI7"] },
+        { "numerals": ["ii7", "V7", "Imaj7", "IVmaj7"] }
       ]
     },
     "Punk": {
-      "blurb": "Fast, simple and repetitive, with very few chords.",
+      "blurb": "Fast and simple: power chords and very few changes.",
       "progressions": [
-        { "numerals": ["I", "IV", "V"] },
-        { "numerals": ["I", "V", "vi", "IV"] },
-        { "numerals": ["vi", "IV", "I", "V"] }
+        { "numerals": ["I", "V", "IV"] },
+        { "numerals": ["I", "bIII", "bVII", "IV"] },
+        { "numerals": ["I5", "IV5", "V5"] },
+        { "numerals": ["I5", "bVII5", "IV5"] },
+        { "numerals": ["I5", "V5", "bVII5", "IV5"] },
+        { "numerals": ["I5", "IV5", "V5", "IV5"] },
+        { "numerals": ["vi", "V", "IV", "I"] }
       ]
     },
     "50s Doo-wop": {
-      "blurb": "The I-vi-IV-V loop that defined early rock and roll ballads.",
+      "blurb": "The I-vi-IV-V loop and its ii-V cousin from early rock and roll ballads.",
       "progressions": [
         { "numerals": ["I", "vi", "IV", "V"] },
-        { "numerals": ["I", "vi", "ii", "V"] }
+        { "numerals": ["I", "vi", "IV", "V", "I"] },
+        { "numerals": ["I", "vi", "ii", "V"] },
+        { "numerals": ["I", "vi", "ii", "V", "I"] }
+      ]
+    },
+    "Soul & R&B": {
+      "blurb": "Smooth 7th, 9th and 6th chords with stepwise movement.",
+      "progressions": [
+        { "numerals": ["IVmaj7", "iii7", "ii7", "Imaj7"] },
+        { "numerals": ["I69", "IVmaj7", "iii7", "vi7"] },
+        { "numerals": ["Iadd9", "iii7", "IVmaj9", "V9"] },
+        { "numerals": ["ii7", "V7sus4", "V7", "Imaj7"] },
+        { "numerals": ["vi7", "ii7", "V7", "Imaj7"] },
+        { "numerals": ["Imaj7", "bVIImaj7", "IVmaj7"] }
+      ]
+    },
+    "Indie": {
+      "blurb": "Open add9 and sus chords, and borrowed chords for a bigger sound.",
+      "progressions": [
+        { "numerals": ["Iadd9", "V", "vi", "IVadd9"] },
+        { "numerals": ["I", "II", "IV", "I"] },
+        { "numerals": ["I", "bIII", "bVI", "bVII"] },
+        { "numerals": ["vi", "I", "V", "IV"] },
+        { "numerals": ["Isus2", "V", "vi", "IVsus2"] }
+      ]
+    },
+    "Latin & Bossa": {
+      "blurb": "Chromatic movement between 7th chords.",
+      "progressions": [
+        { "numerals": ["Imaj7", "II7", "ii7", "bII7"] },
+        { "numerals": ["Imaj7", "#Idim7", "ii7", "V7"] },
+        { "numerals": ["I6", "II7", "ii7", "V7"] }
+      ]
+    },
+    "Funk": {
+      "blurb": "Dominant 7th and 9th chords riding a groove.",
+      "progressions": [
+        { "numerals": ["I7", "bVII7", "IV7"] },
+        { "numerals": ["I9", "bVII9", "IV9"] },
+        { "numerals": ["I7", "IV7", "bVII7", "IV7"] },
+        { "numerals": ["I13", "IV9", "I13", "V9"] }
+      ]
+    },
+    "Minor key": {
+      "blurb": "Your note is treated as the MINOR root here (A gives Am).",
+      "progressions": [
+        { "numerals": ["i", "bVII", "bVI", "V"] },
+        { "numerals": ["i", "bVI", "bIII", "bVII"] },
+        { "numerals": ["i", "iv", "V"] },
+        { "numerals": ["i", "bVI", "bVII"] },
+        { "numerals": ["i", "iv", "bVII", "bIII"] },
+        { "numerals": ["i", "bIII", "bVII", "iv"] },
+        { "numerals": ["i", "bVII", "bVI", "bVII"] },
+        { "numerals": ["i", "v", "bVI", "bIII"] },
+        { "numerals": ["iiø", "V7", "i"] },
+        { "numerals": ["i", "iv", "i", "V7"] }
       ]
     }
   },
 
   "pool": [
-    { "numerals": ["I", "ii", "IV", "V"] },
     { "numerals": ["I", "IV", "ii", "V"] },
-    { "numerals": ["I", "iii", "IV", "V"] },
-    { "numerals": ["I", "IV", "vi", "V"] },
-    { "numerals": ["vi", "V", "IV", "V"] },
-    { "numerals": ["I", "V", "vi", "iii"] },
-    { "numerals": ["IV", "I", "IV", "V"] },
+    { "numerals": ["I", "V", "IV", "V"] },
+    { "numerals": ["ii", "IV", "V"] },
     { "numerals": ["IV", "V", "I"] },
     { "numerals": ["vi", "IV", "V"] },
     { "numerals": ["I", "IV", "vi", "IV"] },
-    { "numerals": ["I", "V", "IV", "V"] },
-    { "numerals": ["ii", "IV", "V"] },
     { "numerals": ["I", "iii", "vi", "IV"] },
-    { "numerals": ["I", "bVII", "IV", "I"] }
+    { "numerals": ["ii", "V", "I", "vi"] },
+    { "numerals": ["I", "vi", "ii", "V7"] },
+    { "numerals": ["I", "bVII", "IV", "I"] },
+    { "numerals": ["vi", "ii", "V", "I"] },
+    { "numerals": ["I", "IV", "I", "I7"] }
   ]
 }
