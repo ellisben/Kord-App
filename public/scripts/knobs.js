@@ -1,19 +1,22 @@
-// ROTARY KNOB (drag up/down, tap, or use arrow keys to step through a list of labels)
+////// ROTATION KNOB CONTROLLER ///////
 
-const KNOB_SWEEP = 135; // degrees either side of straight up
-const KNOB_C = 28;      // centre of the 56 x 56 drawing
+// A knob style controller used for selecting chord types and progression genres.
 
+const KNOB_SWEEP = 135; // Degree range
+const KNOB_C = 28; // Center location
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+// Returns the coordinates of the knob pointer
 function knobPoint(r, deg) {
-  const a = deg * Math.PI / 180;
+  const a = (deg * Math.PI) / 180;
   return { x: KNOB_C + r * Math.sin(a), y: KNOB_C - r * Math.cos(a) };
 }
-
+// Creates a knob controller in the given element, with customizable labels, readout and change callbacks.
 function makeKnob(opts) {
   const el = opts.el;
   const labels = opts.labels;
   const readout = opts.readout || null;
   let index = opts.index || 0;
-  let enabled = true;
 
   let startY = 0;
   let startIndex = 0;
@@ -21,20 +24,31 @@ function makeKnob(opts) {
   let moved = false;
 
   function angleFor(i) {
-    return -KNOB_SWEEP + i * (2 * KNOB_SWEEP) / (labels.length - 1);
+    return -KNOB_SWEEP + (i * (2 * KNOB_SWEEP)) / (labels.length - 1);
   }
 
-  let ticks = "";
+  // Moves inner html to index, building a template for the knob.
+  const template = document.getElementById("knobTemplate");
+  if (!template || !template.content.firstElementChild) {
+    throw new Error("Knob SVG template is missing from index.html.");
+  }
+
+  // Build the knob SVG with ticks and pointer
+  const svg = template.content.firstElementChild.cloneNode(true);
+  const tickGroup = svg.querySelector(".knob-ticks");
   labels.forEach(function (label, i) {
     const a = knobPoint(21, angleFor(i));
     const b = knobPoint(24, angleFor(i));
-    ticks += '<line class="knob-tick" x1="' + a.x.toFixed(2) + '" y1="' + a.y.toFixed(2) +
-      '" x2="' + b.x.toFixed(2) + '" y2="' + b.y.toFixed(2) + '"/>';
+    const tick = document.createElementNS(SVG_NS, "line");
+    tick.setAttribute("class", "knob-tick");
+    tick.setAttribute("x1", a.x.toFixed(2));
+    tick.setAttribute("y1", a.y.toFixed(2));
+    tick.setAttribute("x2", b.x.toFixed(2));
+    tick.setAttribute("y2", b.y.toFixed(2));
+    tickGroup.appendChild(tick);
   });
 
-  el.innerHTML = '<svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">' + ticks +
-    '<path class="knob-arc"/><circle class="knob-body" cx="28" cy="28" r="17"/>' +
-    '<line class="knob-pointer"/></svg>';
+  el.replaceChildren(svg);
 
   el.setAttribute("role", "slider");
   el.setAttribute("tabindex", "0");
@@ -45,6 +59,7 @@ function makeKnob(opts) {
   const arc = el.querySelector(".knob-arc");
   const pointer = el.querySelector(".knob-pointer");
 
+  // Draws the knob pointer based on the current index
   function draw() {
     const a = angleFor(index);
     const p1 = knobPoint(4, a);
@@ -54,12 +69,25 @@ function makeKnob(opts) {
     pointer.setAttribute("x2", p2.x.toFixed(2));
     pointer.setAttribute("y2", p2.y.toFixed(2));
 
+    // Draw the arc to display the current value
     const s = knobPoint(26, -KNOB_SWEEP);
     const e = knobPoint(26, a);
-    const large = (a + KNOB_SWEEP) > 180 ? 1 : 0;
-    arc.setAttribute("d", index === 0 ? "" :
-      "M" + s.x.toFixed(2) + " " + s.y.toFixed(2) +
-      " A26 26 0 " + large + " 1 " + e.x.toFixed(2) + " " + e.y.toFixed(2));
+    const large = a + KNOB_SWEEP > 180 ? 1 : 0;
+    arc.setAttribute(
+      "d",
+      index === 0
+        ? ""
+        : "M" +
+            s.x.toFixed(2) +
+            " " +
+            s.y.toFixed(2) +
+            " A26 26 0 " +
+            large +
+            " 1 " +
+            e.x.toFixed(2) +
+            " " +
+            e.y.toFixed(2),
+    );
 
     el.setAttribute("aria-valuenow", String(index));
     el.setAttribute("aria-valuetext", labels[index]);
@@ -79,7 +107,6 @@ function makeKnob(opts) {
   }
 
   el.addEventListener("pointerdown", function (e) {
-    if (!enabled) return;
     dragging = true;
     moved = false;
     startY = e.clientY;
@@ -100,12 +127,14 @@ function makeKnob(opts) {
     if (!moved) cycle();
   });
 
-  el.addEventListener("pointercancel", function () { dragging = false; });
+  el.addEventListener("pointercancel", function () {
+    dragging = false;
+  });
 
   el.addEventListener("keydown", function (e) {
-    if (!enabled) return;
     if (e.key === "ArrowUp" || e.key === "ArrowRight") setIndex(index + 1);
-    else if (e.key === "ArrowDown" || e.key === "ArrowLeft") setIndex(index - 1);
+    else if (e.key === "ArrowDown" || e.key === "ArrowLeft")
+      setIndex(index - 1);
     else if (e.key === "Home") setIndex(0);
     else if (e.key === "End") setIndex(labels.length - 1);
     else if (e.key === "Enter" || e.key === " ") cycle();
@@ -113,14 +142,6 @@ function makeKnob(opts) {
     e.preventDefault();
   });
 
-  function setEnabled(on) {
-    enabled = on;
-    dragging = false;
-    el.classList.toggle("off", !on);
-    el.setAttribute("aria-disabled", String(!on));
-    el.setAttribute("tabindex", on ? "0" : "-1");
-  }
-
   draw();
-  return { setEnabled: setEnabled, setIndex: setIndex };
+  return { setIndex: setIndex };
 }

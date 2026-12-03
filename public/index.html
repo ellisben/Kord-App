@@ -1,94 +1,103 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<link rel="stylesheet" href="styles.css">   
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#c8dfe8">
-<title>Related Chord Progressions</title>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#c8dfe8" />
+    <title>Related Chord Progressions</title>
+  </head>
+  <body>
+    <header class="menubar">
+      <h1>Related Chord Progressions</h1>
+    </header>
 
-</head>
-<body>
-
-<header class="menubar">
-  <h1>Related Chord Progressions</h1>
-</header>
-
-<section class="transport" aria-label="Microphone">
-  <button id="listenBtn" aria-pressed="false">Start listening</button>
-  <div class="lcd">
-    <span class="lcd-label">Heard</span>
-    <strong id="heard">—</strong>
-    <span id="freqHz">—</span>
-  </div>
-  <span id="listenStatus" class="status"></span>
-</section>
-
-<main class="console">
-  <section class="strip s-key">
-    <label class="cap" for="chordSelect">Home chord</label>
-    <select id="chordSelect"></select>
-    <div id="selected" class="window"></div>
-  </section>
-
-  <section class="strip s-related">
-    <div class="cap">Related chord</div>
-    <div id="related" class="window"></div>
-  </section>
-
-  <div id="relatedPicker" class="strip s-picker" role="group" aria-label="Choose related chord"></div>
-
-  <section class="strip s-meter">
-    <div class="cap">Input</div>
-    <canvas id="meter" aria-label="Microphone level and spectrum"></canvas>
-    <div class="scale"><span>Level</span><span>80 Hz – 4 kHz</span></div>
-  </section>
-</main>
-
-<section class="progs">
-  <div class="progs-head">
-    <h2 class="cap">Progressions</h2>
-    <div class="knobs">
-      <div class="knob-wrap">
-        <div id="modeReadout" class="readout"></div>
-        <div id="modeKnob" class="knob"></div>
-        <div class="knob-label">Category</div>
+    <section class="transport" aria-label="Microphone">
+      <button id="listenBtn" aria-pressed="false">Start listening</button>
+      <div class="lcd" aria-live="polite">
+        <span class="lcd-label">Heard</span>
+        <strong id="heard">—</strong>
+        <span class="hold" aria-hidden="true"><i id="holdBar"></i></span>
       </div>
-      <div id="genreChoices" class="knob-wrap off">
-        <div id="genreReadout" class="readout"></div>
-        <div id="genreKnob" class="knob"></div>
-        <div class="knob-label">Genre</div>
-      </div>
-      <div class="knob-wrap">
-        <div id="styleReadout" class="readout"></div>
-        <div id="styleKnob" class="knob"></div>
-        <div class="knob-label">Chords</div>
-      </div>
-    </div>
-    <div id="shapeToggle" class="shapes" role="group" aria-label="Chord shapes">
-      <span class="knob-label">Shapes</span>
-      <button data-shape="open" aria-pressed="true">Open</button>
-      <button data-shape="barre" aria-pressed="false">Barre</button>
-    </div>
-  </div>
-  <div id="progressions"></div>
-</section>
+      <span id="listenStatus" class="status"
+        >Strum a chord and hold it for a moment.</span
+      >
+      <p id="debug" class="status" hidden></p>
+    </section>
 
-<section class="log" aria-label="Frequency log">
-  <div class="cap">Held reading</div>
-  <div class="log-row">
-    <strong id="heldHz">—</strong>
-    <button id="clearLog">Clear log</button>
-  </div>
-  <ul id="freqLog"></ul>
-</section>
+    <section class="meter-strip" aria-label="Microphone level">
+      <canvas id="meter" aria-label="Microphone level and spectrum"></canvas>
+    </section>
 
-<script src="svguitar.umd.js"></script>
-<script src="scripts.js"></script>
-<script src="knobs.js"></script>
-<script src="swipe.js"></script>
-<script src="progressions.js"></script>
-<script type="module" src="listen.js"></script>
+    <main>
+      <section class="tray-box" aria-label="Your chords">
+        <div class="cap">Your chords</div>
+        <p id="trayHelp" class="help">
+          Strum a chord and hold it for a second. Kord will add it here. No
+          guitar to hand? Add chords by hand below.
+        </p>
+        <ol id="tray" class="tray"></ol>
+        <div id="fixBar" class="fix" hidden></div>
+        <p id="keyLine" class="keyline"></p>
+        <div class="tray-tools">
+          <details class="manual">
+            <summary>Add a chord by hand</summary>
+            <div class="manual-row">
+              <select id="addRoot" aria-label="Root note"></select>
+              <select id="addType" aria-label="Chord type"></select>
+              <button id="addBtn">Add</button>
+            </div>
+          </details>
+          <button id="clearBtn" hidden>Clear all</button>
+        </div>
+      </section>
 
-</body>
+      <section class="suggest" aria-label="Suggestions">
+        <div
+          id="tabs"
+          class="tabs"
+          role="group"
+          aria-label="What do you want to know?"
+        >
+          <button data-tab="chorus" aria-pressed="true">Chorus</button>
+          <button data-tab="bridge" aria-pressed="false">Bridge</button>
+        </div>
+        <p id="suggestHint" class="help"></p>
+        <div id="suggestions" class="cards"></div>
+      </section>
+
+      <section class="settings" aria-label="Settings">
+        <div class="knob-wrap">
+          <div id="shapeReadout" class="readout"></div>
+          <div id="shapeKnob" class="knob"></div>
+          <div class="knob-label">Shapes</div>
+        </div>
+        <div class="knob-wrap">
+          <div id="styleReadout" class="readout"></div>
+          <div id="styleKnob" class="knob"></div>
+          <div class="knob-label">Style</div>
+        </div>
+      </section>
+    </main>
+
+    <template id="knobTemplate">
+      <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+        <g class="knob-ticks"></g>
+        <path class="knob-arc"></path>
+        <circle class="knob-body" cx="28" cy="28" r="17"></circle>
+        <line class="knob-pointer"></line>
+      </svg>
+    </template>
+
+    <template id="speakerIconTemplate">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+        <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"></path>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+      </svg>
+    </template>
+
+    <script src="scripts/svguitar.umd.js"></script>
+    <script src="scripts/knobs.js"></script>
+    <script type="module" src="scripts/app.js"></script>
+  </body>
 </html>

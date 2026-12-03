@@ -1,5 +1,6 @@
-// LEVEL METER AND SPECTRUM (green bars mic analyser)
+////////// AUDIO METER & VISUALISER //////////
 
+// Colours
 const GREEN = "#5fa96a";
 const ORANGE = "#dea020";
 const PLATE = "#eaf3f7";
@@ -7,16 +8,22 @@ const INK = "#000";
 const GRID = "#c2d3da";
 const PEAK = "#5d6d74";
 
-// METER CONFIG
+
+// Meter config
 const BANDS = 20;
 const F_MIN = 80;
 const F_MAX = 4000;
 const DB_MIN = -100;
 const DB_MAX = -15;
 const LEVEL_FLOOR = -60;
-const CLIP_AT = 0.85; 
+const CLIP_AT = 0.85;
 const METER_W = 30;
 const GAP = 8;
+
+// Create meter object, draws to canvas and returns visualisation methods.
+
+// The meter is a simple audio level meter
+// The spectrum visualiser is a 20 bar display of the audio spectrum, with a peak hold indicator.
 
 export function createMeter(canvas) {
   const ctx = canvas.getContext("2d");
@@ -30,6 +37,7 @@ export function createMeter(canvas) {
   let bands = new Array(BANDS).fill(0);
   let peaks = new Array(BANDS).fill(0);
 
+  // Fit canvas to its display size
   function fit() {
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth;
@@ -44,6 +52,7 @@ export function createMeter(canvas) {
     return { w: w, h: h };
   }
 
+  // Draws a plate with grid lines
   function plate(x, w, h) {
     ctx.fillStyle = PLATE;
     ctx.fillRect(x, 0, w, h);
@@ -53,12 +62,14 @@ export function createMeter(canvas) {
     });
   }
 
+  // Draws a rectangle outline for each bar
   function outline(x, w, h) {
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1;
     ctx.strokeRect(x + 0.5, 0.5, w - 1, h - 1);
   }
 
+  // Draws the bar
   function bar(x, w, h, v) {
     const inner = h - 2;
     const top = inner * v;
@@ -71,6 +82,7 @@ export function createMeter(canvas) {
     }
   }
 
+  // Draws the peak indicator 
   function tick(x, w, h, v) {
     if (v <= 0.02) return;
     ctx.fillStyle = PEAK;
@@ -105,6 +117,7 @@ export function createMeter(canvas) {
     outline(sx, sw, h);
   }
 
+  // Builds the frequency ranges for each bar
   function buildRanges(sampleRate, fftSize) {
     const binHz = sampleRate / fftSize;
     const out = [];
@@ -117,7 +130,8 @@ export function createMeter(canvas) {
     }
     return out;
   }
-
+  
+  // Updates the meter values from the audio analyser
   function update() {
     analyser.getFloatTimeDomainData(wave);
     let sum = 0;
@@ -140,12 +154,14 @@ export function createMeter(canvas) {
     }
   }
 
+  // Animation loop for the meter and visualiser
   function frame() {
     update();
     draw();
     raf = requestAnimationFrame(frame);
   }
 
+  // Clears the meter values
   function clear() {
     level = 0;
     levelPeak = 0;
@@ -171,7 +187,9 @@ export function createMeter(canvas) {
   }
 
   if (window.ResizeObserver) {
-    new ResizeObserver(function () { if (!raf) draw(); }).observe(canvas);
+    new ResizeObserver(function () {
+      if (!raf) draw();
+    }).observe(canvas);
   }
   draw();
 
