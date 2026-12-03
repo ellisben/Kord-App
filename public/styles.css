@@ -7,7 +7,7 @@
   --ink: #000;
   --dim: #6b7d85;
   --line: #748287;
-  --blue: #3463ce;
+  --green: #4f8f59;
   --red: #cc3332;
   --sans:
     "Lucida Grande", "Lucida Sans Unicode", "Segoe UI", "Helvetica Neue",
@@ -54,7 +54,7 @@ button:disabled {
 button:focus-visible,
 select:focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--green);
   outline-offset: 2px;
 }
 select {
@@ -66,7 +66,7 @@ button.link {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--blue);
+  color: var(--green);
   text-decoration: underline;
 }
 
@@ -79,12 +79,6 @@ button.link {
   text-transform: uppercase;
   color: var(--dim);
 }
-.help {
-  margin: 4px 0 8px;
-  font-size: 12px;
-  color: var(--dim);
-}
-
 /* ///////// APP TITLE ///////// */
 
 .menubar {
@@ -128,7 +122,7 @@ button.link {
   height: 44px;
   padding: 0 12px;
   overflow: hidden;
-  background: var(--blue);
+  background: var(--green);
   color: #fff;
   letter-spacing: 0.06em;
 }
@@ -194,8 +188,8 @@ button.link {
   border: 1px solid var(--ink);
 }
 .chip.focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 2px var(--blue);
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px var(--green);
 }
 .chip-diagram {
   flex: 0 0 112px;
@@ -268,7 +262,7 @@ button.link {
 .manual summary {
   cursor: pointer;
   font-size: 12px;
-  color: var(--blue);
+  color: var(--green);
 }
 .manual-row {
   display: flex;
@@ -299,8 +293,8 @@ button.link {
   margin-left: 0;
 }
 .tabs button[aria-pressed="true"] {
-  background: var(--blue);
-  border-color: var(--blue);
+  background: var(--green);
+  border-color: var(--green);
   color: #fff;
   position: relative;
 }
@@ -336,11 +330,6 @@ button.link {
 .chord-card .meta small {
   display: block;
   font-size: 10px;
-  color: var(--dim);
-}
-.chord-card .why {
-  font-size: 11px;
-  line-height: 1.35;
   color: var(--dim);
 }
 /* ///////// KNOBS ///////// */
@@ -397,7 +386,7 @@ button.link {
   height: 100%;
 }
 .knob:focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--green);
   outline-offset: 2px;
 }
 .knob-tick {
@@ -432,8 +421,8 @@ button.link {
   padding: 0;
 }
 .speak.playing {
-  background: var(--blue);
-  border-color: var(--blue);
+  background: var(--green);
+  border-color: var(--green);
   color: #fff;
 }
 .chord-wrap {
@@ -481,8 +470,8 @@ button.link {
   border-radius: 3px;
 }
 .kord-save button.primary {
-  background: var(--blue);
-  border-color: var(--blue);
+  background: var(--green);
+  border-color: var(--green);
   color: #fff;
 }
 button:disabled {
@@ -547,8 +536,8 @@ button:disabled {
   border: 1px solid var(--line);
 }
 .kord-chords span.now {
-  background: var(--blue);
-  border-color: var(--blue);
+  background: var(--green);
+  border-color: var(--green);
   color: #fff;
 }
 .kord-actions {

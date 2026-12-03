@@ -5,13 +5,8 @@
     <link rel="stylesheet" href="styles.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#c8dfe8" />
-    <title>Related Chord Progressions</title>
   </head>
   <body>
-    <header class="menubar">
-      <h1>Related Chord Progressions</h1>
-    </header>
-
     <section class="transport" aria-label="Microphone">
       <button id="listenBtn" aria-pressed="false">Start listening</button>
       <div class="lcd" aria-live="polite">
@@ -32,23 +27,19 @@
     <main>
       <section class="tray-box" aria-label="Your chords">
         <div class="cap">Your chords</div>
-        <p id="trayHelp" class="help">
-          Strum a chord and hold it for a second. Kord will add it here. No
-          guitar to hand? Add chords by hand below.
-        </p>
         <ol id="tray" class="tray"></ol>
         <div id="fixBar" class="fix" hidden></div>
         <p id="keyLine" class="keyline"></p>
         <div class="tray-tools">
           <details class="manual">
-            <summary>Add a chord by hand</summary>
+            <summary>Manually add a chord</summary>
             <div class="manual-row">
               <select id="addRoot" aria-label="Root note"></select>
               <select id="addType" aria-label="Chord type"></select>
               <button id="addBtn">Add</button>
             </div>
           </details>
-          <button id="clearBtn" hidden>Clear all</button>
+          <button id="clearBtn" disabled>Clear all</button>
         </div>
       </section>
 
@@ -62,7 +53,6 @@
           <button data-tab="chorus" aria-pressed="true">Chorus</button>
           <button data-tab="bridge" aria-pressed="false">Bridge</button>
         </div>
-        <p id="suggestHint" class="help"></p>
         <div id="suggestions" class="cards"></div>
       </section>
 

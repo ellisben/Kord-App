@@ -1,4 +1,4 @@
-/////////////////// SVG GUITAR CODE (https://github.com/omnibrain/svguitar) //////////////////////
+/////////////////// SVG GUITAR CODE (https://github.com/omnibrain/svguitar) /////////////////////
 
 (function (global, factory) {
   typeof exports === "object" && typeof module !== "undefined"

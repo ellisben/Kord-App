@@ -99,8 +99,7 @@ function renderTray() {
     list.appendChild(li);
     drawChord(diagram, chord.pc, chord.suffix, state.shapes, name);
   });
-  $("trayHelp").hidden = state.tray.length > 0;
-  $("clearBtn").hidden = !state.tray.length;
+  $("clearBtn").disabled = !state.tray.length;
 }
 
 // Renders the current key, if there is one, and a button to flip the alternate key.
@@ -148,7 +147,6 @@ function chordCard(chord, onPick, draws) {
     make("small", "", [chord.numeral, shapeLabel(chord.pc, chord.suffix, state.shapes)].filter(Boolean).join(" \u00b7 ")),
   );
   card.append(diagram, meta);
-  if (chord.reason) card.appendChild(make("span", "why", chord.reason));
   card.onclick = onPick;
   draws.push(() => drawChord(diagram, chord.pc, chord.suffix, state.shapes, chord.name));
   const wrap = make("div", "chord-wrap");
@@ -159,7 +157,6 @@ function chordCard(chord, onPick, draws) {
 // Suggestion renderer
 function renderSuggestions() {
   const box = $("suggestions");
-  const hint = $("suggestHint");
   const { tray } = state;
   box.replaceChildren();
   box.className = "cards";
@@ -167,34 +164,22 @@ function renderSuggestions() {
     b.setAttribute("aria-pressed", String(b.dataset.tab === state.tab)),
   );
 
-  if (!tray.length) {
-    hint.textContent = "Play or add a chord and its chorus suggestions will show up here.";
-    return;
-  }
+  if (!tray.length) return;
+
   const key = currentKey();
-  const names = (c) => chordName(c, key);
   const opts = { genre: state.genre, style: styleOf(tray), limit: 5 };
   const focus = Math.max(0, Math.min(state.focus, tray.length - 1));
   let found, at;
 
   if (state.tab === "chorus") {
-    hint.textContent = `Chords that could come after ${names(tray[focus])}. Tap one to add it.`;
     found = chorusChords(model, key, tray, focus, opts);
     at = focus + 1;
   } else {
-    if (tray.length < 2) {
-      hint.textContent = "Add a second chord and Kord can suggest what sits between the two.";
-      return;
-    }
+    if (tray.length < 2) return;
     const b = focus + 1 < tray.length ? focus + 1 : 0;
     const loop = b === 0 && focus !== 0;
     found = bridgeChords(model, key, tray, focus, b, opts);
     at = loop ? tray.length : focus + 1;
-    hint.textContent =
-      `Chords that could sit between ${names(tray[focus])} and ${names(tray[b])}` +
-      (loop ? " (leading back to the start of your loop)" : "") +
-      ". Tap one to add it." +
-      (found.length ? "" : " Nothing in the database links those two directly. Try Chorus instead.");
   }
 
   const draws = [];
@@ -300,4 +285,4 @@ Promise.all([fetch("/api/chords"), fetch("/api/progressions")].map((p) => p.then
     });
     render();
   })
-  .catch(() => { $("trayHelp").textContent = "Could not load chords. Is the server running?"; });
+  .catch(() => { $("listenStatus").textContent = "Could not load chords. Is the server running?"; });

@@ -328,75 +328,15 @@ function stateToChord(k, key, style) {
   return { pc: (key.frame + semi) % 12, suffix: suffix };
 }
 
-// Reasons for the chord transition, underneath each svg.
-// Suggestions depend on where the user wants the song to go
-
-const REASONS = {
-  "7>0": "Resolves home: V pulls strongly back to I.",
-  "5>7": "Builds tension: IV leads up to V.",
-  "0>5": "Lifts the mood: a step away from home to IV.",
-  "0>7": "A bright, open move from I to V.",
-  "0>9": "Turns moody: I to vi, the relative minor.",
-  "9>5": "A pop classic: vi to IV keeps the mood but lifts it.",
-  "5>0": 'A warm, soft resolution (the "amen" cadence).',
-  "2>7": "The classic set-up: ii leads straight into V.",
-  "7>9": "A surprise: you expect home, but V goes to vi.",
-  "9>2": "Keeps the circle of fifths moving, from vi to ii.",
-  "9>7": "Moody to bright: vi up to V.",
-  "9>0": "vi back to I: moody to home.",
-  "4>9": "A gentle step from iii to vi.",
-  "4>5": "A gentle step from iii up to IV.",
-  "2>5": "ii to IV: a smooth, subtle lift.",
-  "0>10": "Borrowed from rock: the flat seventh has a bluesy, open sound.",
-  "10>5": "A rock favourite: bVII falls to IV.",
-  "10>0": "The anthem resolution: bVII home to I.",
-  "8>10": "An epic climb from bVI to bVII.",
-  "0>3": "A rock move: the flat third borrowed from the minor key.",
-};
-
-// Writing each reason under the chord transition svg
-function reasonFor(from, to, model) {
-  const known = REASONS[from.semi + ">" + to.semi];
-  if (known && from.cls !== "d") return known;
-  const genres = {};
-  model.entries.forEach(function (e) {
-    e.states.forEach(function (s, i) {
-      const n = e.states[(i + 1) % e.states.length];
-      if (keyOf(s) === keyOf(from) && keyOf(n) === keyOf(to))
-        genres[e.genre] = (genres[e.genre] || 0) + 1;
-    });
-  });
-  const top = Object.keys(genres)
-    .filter(function (g) {
-      return g !== "Common";
-    })
-    .sort(function (a, b) {
-      return genres[b] - genres[a];
-    })
-    .slice(0, 2);
-  return top.length
-    ? "Often heard in " + top.join(" and ") + "."
-    : "A smooth, common move.";
-}
-
-// Returns the likelihood of a chord in the key (very common, common, less common)
-function likelihood(score, best) {
-  const r = score / best;
-  return r >= 0.7 ? "very common" : r >= 0.3 ? "common" : "less common";
-}
-
-function describe(k, key, style, model, from, extra) {
+function describe(k, key, style) {
   const chord = stateToChord(k, key, style);
-  const state = { semi: Number(/^\d+/.exec(k)[0]), cls: k.slice(-1) };
   return Object.assign(
     chord,
     {
       name: chordName(chord, key),
       numeral: numeralFor(chord, key),
-      reason: from ? reasonFor(from, state, model) : "",
       state: k,
     },
-    extra || {},
   );
 }
 
@@ -434,11 +374,8 @@ export function chorusChords(model, key, tray, index, opts) {
       return scores[b] - scores[a];
     })
     .slice(0, opts.limit || 5);
-  const best = scores[ranked[0]] || 1;
   return ranked.map(function (k) {
-    return describe(k, key, opts.style, model, from, {
-      likelihood: likelihood(scores[k], best),
-    });
+    return describe(k, key, opts.style);
   });
 }
 
@@ -471,11 +408,7 @@ export function bridgeChords(model, key, tray, a, b, opts) {
       return scores[q] - scores[p];
     })
     .slice(0, opts.limit || 5);
-  const best = scores[ranked[0]] || 1;
   return ranked.map(function (k) {
-    return describe(k, key, opts.style, model, A, {
-      likelihood: likelihood(scores[k], best),
-      reason: "A common link: both the step in and the step out are well used.",
-    });
+    return describe(k, key, opts.style);
   });
 }
