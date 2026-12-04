@@ -3,7 +3,7 @@
 A full-stack chord recognition app that helps the user create / save new guitar progressions using tab svg's, chords in that key and genre-specific progressions.
 
 
-![Kord App Thumbnail](Kord-Thumbnail.png)
+![Kord App Thumbnail](Kord_App_Thumbnail.png)
 
 **Live page:** https://kord-app-wi3t.onrender.com
 
