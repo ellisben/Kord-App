@@ -33,4 +33,4 @@ Javascript, HTML, CSS, Node.js, Express, Web Audio API, SVGuitar
 
 ## Documentation
 
-Coming soon... 
+Coming soon
