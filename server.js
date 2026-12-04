@@ -11,8 +11,10 @@ const PORT = process.env.PORT || 3000;
 const CHORDS_FILE = path.join(__dirname, "data", "chords.json");
 const PROGRESSIONS_FILE = path.join(__dirname, "data", "progressions.json");
 
+let chordsCache = null; // read the file once, not on every request
 function loadChords() {
-  return JSON.parse(fs.readFileSync(CHORDS_FILE, "utf8"));
+  if (!chordsCache) chordsCache = JSON.parse(fs.readFileSync(CHORDS_FILE, "utf8"));
+  return chordsCache;
 }
 
 /////////// Import chord API ///////////

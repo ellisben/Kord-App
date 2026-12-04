@@ -169,7 +169,7 @@ export function createProgressionLibrary(opts) {
   const nameBox = make("input");
   nameBox.type = "text";
   nameBox.maxLength = 60;
-  nameBox.placeholder = "Progression Name";
+  nameBox.placeholder = "Name (optional)";
   nameBox.setAttribute("aria-label", "Progression name");
 
   const note = make("p", "kord-note");

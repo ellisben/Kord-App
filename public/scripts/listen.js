@@ -68,12 +68,13 @@ export function createListener(meterCanvas, on) {
     capture.reset();
     timer = setInterval(listen, CHECK_EVERY_MS);
     on.running(true);
-    on.status("Listening...");
+    on.status("Listening... hold a chord until the bar fills.");
   }
 
   // Stops mic, stops listening
 
   function stop() {
+    if (!stream) return;
     clearInterval(timer);
     meter.stop();
     stream.getTracks().forEach(function (t) {
