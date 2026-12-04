@@ -589,3 +589,51 @@ button:disabled {
     flex-basis: 160px;
   }
 }
+/* ///////// CLARITY ADDITIONS ///////// */
+
+.menubar .tagline {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--dim);
+}
+.how {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.how summary {
+  cursor: pointer;
+  color: var(--green);
+}
+.how ol {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+.how p {
+  margin: 0;
+  color: var(--dim);
+}
+.status.error {
+  color: var(--red);
+  font-weight: bold;
+}
+.hint {
+  margin: 8px 0 6px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.empty {
+  padding: 12px;
+  font-size: 13px;
+  color: var(--dim);
+  background: var(--plate);
+  border: 1px dashed var(--line);
+}
+.tray .divider {
+  align-self: center;
+  padding: 2px 8px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  border-left: 2px solid var(--green);
+}

@@ -2,20 +2,38 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <title>Kord – chord progression helper</title>
     <link rel="stylesheet" href="styles.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#c8dfe8" />
   </head>
   <body>
+    <header class="menubar">
+      <h1>KORD</h1>
+      <details class="how">
+        <summary>How to use</summary>
+        <ol>
+          <li>Press <strong>Start listening</strong> and strum a chord.</li>
+          <li>Hold it until the bar fills. Kord adds it to <strong>Your chords</strong>.</li>
+          <li>Pick a suggestion to build your progression, or use <strong>Bridge</strong> to find a chord that sits between two others.</li>
+          <li>Save it to your library, and press the speaker icons to hear it.</li>
+        </ol>
+        <p>
+          Works best with one guitar in a quiet room.
+          No guitar? Use “Manually add a chord”.
+        </p>
+      </details>
+    </header>
+
     <section class="transport" aria-label="Microphone">
       <button id="listenBtn" aria-pressed="false">Start listening</button>
-      <div class="lcd" aria-live="polite">
+      <div class="lcd">
         <span class="lcd-label">Heard</span>
         <strong id="heard">—</strong>
         <span class="hold" aria-hidden="true"><i id="holdBar"></i></span>
       </div>
-      <span id="listenStatus" class="status"
-        >Strum a chord and hold it for a moment.</span
+      <span id="listenStatus" class="status" aria-live="polite"
+        >Strum a chord and hold it until the bar fills.</span
       >
       <p id="debug" class="status" hidden></p>
     </section>
@@ -53,6 +71,7 @@
           <button data-tab="chorus" aria-pressed="true">Chorus</button>
           <button data-tab="bridge" aria-pressed="false">Bridge</button>
         </div>
+        <p id="suggestHint" class="hint"></p>
         <div id="suggestions" class="cards"></div>
       </section>
 
