@@ -521,11 +521,26 @@ button:disabled {
   font-size: 11px;
   color: var(--dim);
 }
+.kord-progression {
+  margin: 6px 0;
+}
+.kord-section + .kord-section {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.kord-section-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
 .kord-chords {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin: 6px 0;
+  margin: 4px 0 0;
 }
 .kord-chords span {
   min-width: 38px;

@@ -28,7 +28,31 @@ function valid(item) {
         chord.pc < 12 &&
         typeof chord.suffix === "string"
       );
-    })
+    }) &&
+    (item.sections === undefined ||
+      (Array.isArray(item.sections) &&
+        item.sections.every(function (section) {
+          return (
+            section &&
+            typeof section.name === "string" &&
+            Array.isArray(section.chords) &&
+            Array.isArray(section.names) &&
+            section.chords.length > 0 &&
+            section.names.length === section.chords.length &&
+            section.chords.every(function (chord) {
+              return (
+                chord &&
+                Number.isInteger(chord.pc) &&
+                chord.pc >= 0 &&
+                chord.pc < 12 &&
+                typeof chord.suffix === "string"
+              );
+            }) &&
+            section.names.every(function (name) {
+              return typeof name === "string";
+            })
+          );
+        })))
   );
 }
 
@@ -56,13 +80,30 @@ function createLibrary(storage) {
 
   // Adds a new item to the library
   function add(entry) {
-    const chords = (entry.chords || []).map(function (chord) {
-      return { pc: chord.pc, suffix: chord.suffix };
-    });
+    const sections = Array.isArray(entry.sections)
+      ? entry.sections.map(function (section) {
+          return {
+            name: section.name,
+            chords: (section.chords || []).map(function (chord) {
+              return { pc: chord.pc, suffix: chord.suffix };
+            }),
+            names: (section.names || []).slice(),
+          };
+        }).filter(function (section) {
+          return section.chords.length > 0;
+        })
+      : null;
+    const chords = sections
+      ? sections.flatMap(function (section) { return section.chords; })
+      : (entry.chords || []).map(function (chord) {
+          return { pc: chord.pc, suffix: chord.suffix };
+        });
     if (chords.length < 2) return { ok: false, reason: "empty" };
     const items = list();
     if (items.length >= MAX_ITEMS) return { ok: false, reason: "full" };
-    const names =
+    const names = sections
+      ? sections.flatMap(function (section) { return section.names; })
+      :
       Array.isArray(entry.names) && entry.names.length === chords.length
         ? entry.names.slice()
         : chords.map(function (chord) {
@@ -73,6 +114,7 @@ function createLibrary(storage) {
       name: (entry.name || names.join(" \u2013 ")).slice(0, 60),
       chords: chords,
       names: names,
+      ...(sections ? { sections: sections } : {}),
       key: entry.key || "",
       savedAt: entry.savedAt || Date.now(),
     };
@@ -149,6 +191,7 @@ export function createProgressionLibrary(opts) {
       name: nameBox.value.trim(),
       chords: tray,
       names: tray.map(opts.nameOf),
+      sections: opts.getSections ? opts.getSections() : undefined,
       key: key ? key.name : "",
     });
     if (result.ok) {
@@ -203,7 +246,7 @@ export function createProgressionLibrary(opts) {
     heading.textContent = "Library (" + items.length + " saved)";
     help.textContent = items.length
       ? "Saved in this browser only."
-      : "Save a progression and it will appear here. It is stored in this browser only.";
+      : "Save a progression and it will appear here.";
     listElement.replaceChildren();
 
     // Render each library item
@@ -215,11 +258,21 @@ export function createProgressionLibrary(opts) {
         make("small", "", [item.key, dateText(item.savedAt)].filter(Boolean).join(" \u00b7 ")),
       );
 
-      // Chord names for each chord in the progression
-      const chords = make("div", "kord-chords");
-      item.names.forEach(function (name, index) {
-        const isCurrent = playbackState.active === item.id && playbackState.step === index;
-        chords.appendChild(make("span", isCurrent ? "now" : "", name));
+      // Chord names for each section, retaining one playback index across the save.
+      const progression = make("div", "kord-progression");
+      const sections = item.sections || [{ name: "", chords: item.chords, names: item.names }];
+      let step = 0;
+      sections.forEach(function (section) {
+        const group = make("div", "kord-section");
+        if (section.name) group.appendChild(make("small", "kord-section-label", section.name));
+        const chords = make("div", "kord-chords");
+        section.names.forEach(function (name) {
+          const isCurrent = playbackState.active === item.id && playbackState.step === step;
+          chords.appendChild(make("span", isCurrent ? "now" : "", name));
+          step++;
+        });
+        group.appendChild(chords);
+        progression.appendChild(group);
       });
 
       // Playback state
@@ -233,14 +286,19 @@ export function createProgressionLibrary(opts) {
       });
       // Open button
       const open = makeButton("Open", function () {
-        opts.loadTray(item.chords);
+        opts.loadTray(item.chords, item.sections);
         say("Opened \u201c" + item.name + "\u201d.");
       });
       open.title = "Put these chords back in Your chords";
 
       // Copy button
       const copy = makeButton("Copy", function () {
-        const text = item.name + ": " + item.names.join(" \u2013 ") +
+        const progressionText = item.sections
+          ? item.sections.map(function (section) {
+              return section.name + ": " + section.names.join(" \u2013 ");
+            }).join(" | ")
+          : item.names.join(" \u2013 ");
+        const text = item.name + ": " + progressionText +
           (item.key ? " (" + item.key + ")" : "");
         const done = function (ok) {
           copy.textContent = ok ? "Copied" : "Copy failed";
@@ -281,7 +339,7 @@ export function createProgressionLibrary(opts) {
 
       const actions = make("div", "kord-actions");
       actions.append(play, open, copy, remove);
-      listItem.append(header, chords, actions);
+      listItem.append(header, progression, actions);
       listElement.appendChild(listItem);
     });
   }

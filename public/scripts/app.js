@@ -25,7 +25,7 @@ const TYPES = [
   ["Minor 7th", "m7"], ["Sus2", "sus2"], ["Sus4", "sus4"], ["Diminished", "dim"],
 ];
 
-const state = { tray: [], focus: -1, tab: "chorus", shapes: "open", genre: "", flip: false, fix: null };
+const state = { tray: [], focus: -1, tab: "chorus", bridgeStart: null, shapes: "open", genre: "", flip: false, fix: null };
 let model = null;
 let mutedUntil = 0;
 
@@ -43,12 +43,26 @@ function nameOf(chord) {
   return key ? chordName(chord, key) : notes[chord.pc] + chord.suffix;
 }
 
-function addChord(chord, at = state.tray.length) {
-  state.tray.splice(at, 0, clean(chord));
-  state.focus = at;
+// Chorus vs Bridge Seperation
+function addChord(chord, at) {
+  const boundary = state.bridgeStart;
+  let insertion = Number.isInteger(at)
+    ? at
+    : state.tab === "bridge" || boundary === null
+      ? state.tray.length
+      : boundary;
+  if (state.tab === "chorus" && boundary !== null) {
+    insertion = Math.min(insertion, boundary);
+  }
+  state.tray.splice(insertion, 0, clean(chord));
+  if (boundary !== null && state.tab === "chorus" && insertion <= boundary) {
+    state.bridgeStart++;
+  }
+  state.focus = insertion;
   resetFix();
 }
 
+// Speaker Controls 
 const speakerControls = createSpeakerControls({
   getFrets: (c) => getVoicing(c.pc, c.suffix, state.shapes)?.frets ?? null,
   nameOf: nameOf,
@@ -59,9 +73,28 @@ const progressionLibrary = createProgressionLibrary({
   getTray: () => state.tray,
   getKey: currentKey,
   nameOf,
-  loadTray(chords) {
+  getSections() {
+    const split = state.bridgeStart === null ? state.tray.length : state.bridgeStart;
+    const sections = [
+      { name: "Chorus", chords: state.tray.slice(0, split) },
+      { name: "Bridge", chords: state.tray.slice(split) },
+    ];
+    return sections
+      .filter((section) => section.chords.length)
+      .map((section) => ({
+        ...section,
+        names: section.chords.map(nameOf),
+      }));
+  },
+  loadTray(chords, sections) {
     state.tray = chords.map(clean);
     state.focus = state.tray.length - 1;
+    const bridgeIndex = Array.isArray(sections)
+      ? sections.findIndex((section) => section.name === "Bridge")
+      : -1;
+    state.bridgeStart = bridgeIndex < 0
+      ? null
+      : sections.slice(0, bridgeIndex).reduce((count, section) => count + section.chords.length, 0);
     resetFix();
     render();
   },
@@ -91,6 +124,7 @@ function renderTray() {
     remove.setAttribute("aria-label", "Remove " + name);
     remove.onclick = () => {
       state.tray.splice(i, 1);
+      if (state.bridgeStart !== null && i < state.bridgeStart) state.bridgeStart--;
       state.focus = Math.min(state.focus, state.tray.length - 1);
       resetFix();
       render();
@@ -168,12 +202,17 @@ function renderSuggestions() {
 
   const key = currentKey();
   const opts = { genre: state.genre, style: styleOf(tray), limit: 5 };
-  const focus = Math.max(0, Math.min(state.focus, tray.length - 1));
+  let focus = Math.max(0, Math.min(state.focus, tray.length - 1));
+  if (state.tab === "chorus" && state.bridgeStart !== null) {
+    const lastChorusChord = state.bridgeStart - 1;
+    if (lastChorusChord < 0) return;
+    focus = Math.min(focus, lastChorusChord);
+  }
   let found, at;
 
   if (state.tab === "chorus") {
     found = chorusChords(model, key, tray, focus, opts);
-    at = focus + 1;
+    at = Math.min(focus + 1, state.bridgeStart ?? tray.length);
   } else {
     if (tray.length < 2) return;
     const b = focus + 1 < tray.length ? focus + 1 : 0;
@@ -183,7 +222,10 @@ function renderSuggestions() {
   }
 
   const draws = [];
-  found.forEach((s) => box.appendChild(chordCard(s, () => { addChord(s, at); render(); }, draws)));
+  found.forEach((s) => box.appendChild(chordCard(s, () => {
+    addChord(s, state.tab === "bridge" ? state.tray.length : at);
+    render();
+  }, draws)));
   draws.forEach((draw) => draw()); // after the cards are on the page, so the browser can measure them
 }
 
@@ -244,7 +286,13 @@ const listener = createListener($("meter"), {
 $("listenBtn").onclick = () => (listener.isRunning() ? listener.stop() : listener.start());
 
 document.querySelectorAll("#tabs button").forEach((b) => {
-  b.onclick = () => { state.tab = b.dataset.tab; render(); };
+  b.onclick = () => {
+    if (b.dataset.tab === "bridge" && state.bridgeStart === null) {
+      state.bridgeStart = state.tray.length;
+    }
+    state.tab = b.dataset.tab;
+    render();
+  };
 });
 
 window.makeKnob({
@@ -258,6 +306,7 @@ window.makeKnob({
 $("clearBtn").onclick = () => {
   state.tray = [];
   state.focus = -1;
+  state.bridgeStart = null;
   resetFix();
   render();
 };
