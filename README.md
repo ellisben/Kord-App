@@ -13,7 +13,7 @@ A full-stack chord recognition app that helps the user create / save new guitar 
 - Runs the live recording through chromogram & autocorrelation algorithms to recognise the chord/note.
 - Outputs the chord, chords in that key and suggested progressions.
 - The user can then select chords and build choruses and bridges.
-- Each progression can then be saved into a personal backend library.
+- Each progression can then be saved into a personal JSON library.
 
 ## Run it
 
