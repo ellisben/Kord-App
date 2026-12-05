@@ -106,7 +106,7 @@ const progressionLibrary = createProgressionLibrary({
 
 // Renders the tray of chords, key and any 'fix' features.
 
-function renderTray() {
+function renderTray(scrollToEnd) {
   const list = $("tray");
   const key = currentKey();
   list.replaceChildren();
@@ -133,6 +133,7 @@ function renderTray() {
     list.appendChild(li);
     drawChord(diagram, chord.pc, chord.suffix, state.shapes, name);
   });
+  if (scrollToEnd) list.scrollLeft = list.scrollWidth;
   $("clearBtn").disabled = !state.tray.length;
 }
 
@@ -224,13 +225,13 @@ function renderSuggestions() {
   const draws = [];
   found.forEach((s) => box.appendChild(chordCard(s, () => {
     addChord(s, state.tab === "bridge" ? state.tray.length : at);
-    render();
+    render(true);
   }, draws)));
   draws.forEach((draw) => draw()); // after the cards are on the page, so the browser can measure them
 }
 
-function render() {
-  renderTray();
+function render(scrollTrayToEnd = false) {
+  renderTray(scrollTrayToEnd);
   renderKey();
   renderFix();
   renderSuggestions();
@@ -275,7 +276,7 @@ const listener = createListener($("meter"), {
       ? [{ pc: e.pc, suffix: "m" }, { pc: e.pc, suffix: "7" }]
       : e.ranked.filter((r) => r.pc !== e.pc || r.suffix !== e.suffix).slice(0, 3).map(clean);
     state.fix = { index: state.tray.length - 1, options, note: e.note };
-    render();
+    render(true);
   },
 });
 
@@ -314,7 +315,7 @@ $("clearBtn").onclick = () => {
 ROOTS.forEach((r, i) => $("addRoot").add(new Option(r, i)));
 TYPES.forEach(([label, suffix]) => $("addType").add(new Option(label, suffix)));
 const picked = () => ({ pc: Number($("addRoot").value), suffix: $("addType").value });
-$("addBtn").onclick = () => { addChord(picked()); render(); };
+$("addBtn").onclick = () => { addChord(picked()); render(true); };
 $("addBtn").after(speakerControls.button(picked, "Hear this chord"));
 
 /////////// LOAD DATA ///////////
